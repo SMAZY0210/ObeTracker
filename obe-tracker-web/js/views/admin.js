@@ -1021,14 +1021,15 @@ const AdminView={
     document.getElementById('view-root').innerHTML=`<div class="page-hd"><div class="page-hd-left"><h1>Attainment Report</h1><div class="hd-sub">CO/PO attainment by batch and department</div></div></div>${loading()}`;
     try{
       const [sessions,depts]=await Promise.all([Api.getSessions(),Api.getDepartments()]);
+      AdminView._arSessions=sessions;
       document.getElementById('view-root').innerHTML=`
         <div class="page-hd"><div class="page-hd-left"><h1>Attainment Report</h1><div class="hd-sub">View attainment across batches and departments</div></div></div>
         <div class="card mb4"><div class="card-bd">
           <div class="filter-bar" style="margin-bottom:0">
-            <div class="fg" style="flex:1;margin:0"><label>Batch / Session</label>
-              <select id="ar-sess"><option value="">Select Batch</option>${sessions.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
             <div class="fg" style="flex:1;margin:0"><label>Department</label>
-              <select id="ar-dept"><option value="">Select Department</option>${depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+              <select id="ar-dept" onchange="AdminView._arFillBatches()"><option value="">Select Department</option>${depts.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+            <div class="fg" style="flex:1;margin:0"><label>Batch / Session</label>
+              <select id="ar-sess"><option value="">Select department first</option></select></div>
             <div style="padding-top:22px">
               <button class="btn btn-primary" onclick="AdminView._loadAttainReport()">${ico('chart')} View Report</button>
             </div>
@@ -1053,6 +1054,18 @@ const AdminView={
           <div id="ar-stu-result" class="mt3"></div>
         </div></div>`;
     }catch(e){document.getElementById('view-root').innerHTML+=`<div class="alert alert-error"><span class="alert-icon">&#9888;</span>${e.message}</div>`}
+  },
+
+  // Batch/Session is scoped to one department, so it only makes sense to
+  // pick it once a department is chosen. Same pattern as _muFillBatches etc.
+  _arFillBatches(){
+    const dept=document.getElementById('ar-dept')?.value;
+    const sSel=document.getElementById('ar-sess');
+    if(!sSel) return;
+    const sessions=(AdminView._arSessions||[]).filter(s=>s.departmentId===dept);
+    sSel.innerHTML=dept
+      ? ('<option value="">All batches in department</option>'+sessions.map(s=>`<option value="${s.id}">${s.name}</option>`).join(''))
+      : '<option value="">Select department first</option>';
   },
 
   // Individual lookup, separate from the cohort filters entirely.
