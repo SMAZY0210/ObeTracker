@@ -707,7 +707,7 @@ const getAttainmentReport = async (req, res, next) => {
         attained: 0, total: 0,
       };
       coMap[key].total++;
-      if (r.attained) coMap[key].attained++;
+      if (r.level === 'L3') coMap[key].attained++;
     });
 
     const poMap = {};
@@ -719,7 +719,7 @@ const getAttainmentReport = async (req, res, next) => {
         attained: 0, total: 0,
       };
       poMap[key].total++;
-      if (r.attained) poMap[key].attained++;
+      if (r.level === 'L3') poMap[key].attained++;
     });
 
     const coSummary = Object.values(coMap).map(v => ({
